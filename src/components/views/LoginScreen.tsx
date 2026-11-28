@@ -20,16 +20,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onViewPublicP
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
+
     setError("");
     setIsLoading(true);
     try {
       await onLogin(studentId, password);
-    } catch (err: any) {
-      setError(err.message || "로그인에 실패했습니다.");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "로그인에 실패했습니다.");
+    } finally {
       setIsLoading(false);
-      return;
     }
-    setIsLoading(false);
   };
 
   return (
@@ -57,11 +58,30 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onViewPublicP
             성공적인 대학 생활을 위한 첫 걸음
           </p>
         </div>
-        <Card className="w-full max-w-sm z-10 p-8 shadow-2xl rounded-3xl border-0 bg-white/90 backdrop-blur-md animate-fade-up">
-          {/* <h2 className="text-2xl font-bold text-center text-slate-700 mb-8 tracking-tight animate-fade-in">
-          로그인
-        </h2> */}
-          <form onSubmit={handleLoginSubmit} className="space-y-3">
+        <Card className="relative w-full max-w-sm z-10 p-8 shadow-2xl rounded-3xl border-0 bg-white/90 backdrop-blur-md animate-fade-up">
+          <div className="pointer-events-none absolute inset-8 flex flex-col justify-center gap-5">
+            <p role="status" className="text-center text-sm font-semibold text-slate-700">
+              {isLoading && "한성대 로그인 확인 중"}
+            </p>
+            {isLoading && (
+              <div aria-hidden="true" className="space-y-4">
+                <div className="space-y-2">
+                  <div className="portal-skeleton h-3 w-9 rounded-full" />
+                  <div className="portal-skeleton h-10 rounded-xl" />
+                </div>
+                <div className="space-y-2">
+                  <div className="portal-skeleton h-3 w-16 rounded-full" />
+                  <div className="portal-skeleton h-10 rounded-xl" />
+                </div>
+                <div className="portal-skeleton h-12 rounded-2xl" />
+              </div>
+            )}
+          </div>
+          <form
+            onSubmit={handleLoginSubmit}
+            inert={isLoading}
+            className={isLoading ? "invisible space-y-3" : "space-y-3"}
+          >
             <div className="group">
               <label htmlFor="studentId" className="block text-sm font-medium text-slate-600 mb-1">
                 학번
@@ -153,11 +173,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onViewPublicP
                 disabled={isLoading}
                 className="w-full mt-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-bold py-3 px-4 rounded-2xl hover:shadow-xl hover:scale-[1.03] transition-all flex items-center justify-center space-x-2 disabled:opacity-60 disabled:shadow-none disabled:scale-100 focus:ring-2 focus:ring-blue-400 focus:outline-none"
               >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                ) : (
-                  <span>로그인</span>
-                )}
+                로그인
               </button>
               <div className="mt-4 text-center text-gray-400 font-sm">
                 비밀번호는 어떠한 형식으로도 기록되거나 저장되지 않습니다.{" "}
