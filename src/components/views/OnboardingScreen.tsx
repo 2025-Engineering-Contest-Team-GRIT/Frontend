@@ -49,7 +49,7 @@ type OnboardingScreenProps = {
   onComplete: () => void;
 };
 
-const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
+const ProgressIndicator = ({ currentStepIndex }: { currentStepIndex: number }) => {
   const steps = [
     { name: "데이터 연동", icon: <IconLock /> },
     { name: "학습 설계", icon: <IconTarget /> },
@@ -60,17 +60,20 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
     <div className="flex items-center w-full max-w-2xl mx-auto mb-8 px-4">
       {steps.map((step, index) => (
         <React.Fragment key={index}>
-          <div className="flex flex-col items-center text-center z-10">
+          <div
+            className="flex flex-col items-center text-center z-10"
+            aria-current={currentStepIndex === index ? "step" : undefined}
+          >
             <div
               className={`w-12 h-12 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
-                currentStep > index
+                currentStepIndex > index
                   ? "bg-blue-600 border-blue-600 text-white"
-                  : currentStep === index
+                  : currentStepIndex === index
                     ? "bg-white border-blue-600 text-blue-600 scale-110 shadow-lg"
                     : "bg-slate-100 border-slate-300 text-slate-400"
               }`}
             >
-              {currentStep > index ? (
+              {currentStepIndex > index ? (
                 <IconCheck />
               ) : (
                 React.cloneElement(step.icon, { className: "w-6 h-6" })
@@ -78,7 +81,7 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
             </div>
             <p
               className={`mt-2 text-xs font-semibold transition-colors duration-300 ${
-                currentStep >= index ? "text-slate-700" : "text-slate-400"
+                currentStepIndex >= index ? "text-slate-700" : "text-slate-400"
               }`}
             >
               {step.name}
@@ -87,7 +90,7 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
           {index < steps.length - 1 && (
             <div
               className={`flex-1 h-1 mx-[-1rem] transition-all duration-500 ${
-                currentStep > index ? "bg-blue-500" : "bg-slate-200"
+                currentStepIndex > index ? "bg-blue-500" : "bg-slate-200"
               }`}
             ></div>
           )}
@@ -96,6 +99,12 @@ const ProgressIndicator = ({ currentStep }: { currentStep: number }) => {
     </div>
   );
 };
+
+const academicDataItems = [
+  { icon: IconUser, title: "기본 프로필 정보", description: "이름, 학번, 학과, 학년" },
+  { icon: IconBook, title: "수강 과목 및 성적 정보", description: "이수한 과목, 성적, 학점" },
+  { icon: IconCalendar, title: "시간표 정보", description: "현재 학기 시간표 및 수강 일정" },
+];
 
 const DataIntegrationStep = ({
   consentChoices,
@@ -117,6 +126,8 @@ const DataIntegrationStep = ({
   const [policyChecked, setPolicyChecked] = useState(false);
 
   const handleFetch = async () => {
+    if (isLoading || !policyChecked) return;
+
     setIsLoading(true);
     setError(null);
     try {
@@ -145,12 +156,14 @@ const DataIntegrationStep = ({
   };
 
   return (
-    <Card className="max-w-2xl min-w-2xl container mx-auto p-8">
+    <Card className="mx-auto w-full max-w-2xl p-5 sm:p-8">
       <div className="text-center mb-8">
         <div className="mx-auto w-16 h-16 flex items-center justify-center rounded-full bg-blue-100 text-blue-600 mb-4 shadow-lg">
           <IconLock className="w-8 h-8" />
         </div>
-        <h2 className="text-3xl font-extrabold text-slate-800 mb-2">데이터 연동 안내</h2>
+        <h2 className="text-3xl font-extrabold text-slate-800 mb-2">
+          {isLoading ? "학사 정보 연동 중" : "데이터 연동 안내"}
+        </h2>
         <p className="text-slate-500 mt-2 mx-auto text-base">
           <span className="font-semibold text-blue-600">'한성 길라잡이'</span>는 아래 정보를
           바탕으로 맞춤형 서비스를 제공합니다.
@@ -159,34 +172,36 @@ const DataIntegrationStep = ({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 mb-8">
-        <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-blue-100 bg-blue-50">
-          <div className="w-12 h-12 flex items-center justify-center rounded-lg text-blue-600 bg-white shadow">
-            <IconUser className="w-6 h-6" />
+      <p role="status" className="sr-only">
+        {isLoading && "한성대 학사 정보 연동 중"}
+      </p>
+      <div className="grid grid-cols-1 gap-4 mb-8" aria-busy={isLoading}>
+        {academicDataItems.map(({ icon: Icon, title, description }) => (
+          <div
+            key={title}
+            className="flex items-center gap-4 p-4 rounded-xl border-2 border-blue-100 bg-blue-50"
+          >
+            {isLoading ? (
+              <div aria-hidden="true" className="flex flex-1 items-center gap-4">
+                <div className="portal-skeleton size-12 shrink-0 rounded-lg" />
+                <div className="w-full max-w-52 space-y-2">
+                  <div className="portal-skeleton h-4 w-3/5 rounded-full" />
+                  <div className="portal-skeleton h-3 w-full rounded-full" />
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="size-12 shrink-0 flex items-center justify-center rounded-lg text-blue-600 bg-white shadow">
+                  <Icon className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="font-bold text-slate-800">{title}</p>
+                  <p className="text-sm text-slate-500">{description}</p>
+                </div>
+              </>
+            )}
           </div>
-          <div>
-            <p className="font-bold text-slate-800">기본 프로필 정보</p>
-            <p className="text-sm text-slate-500">이름, 학번, 학과, 학년</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-blue-100 bg-blue-50">
-          <div className="w-12 h-12 flex items-center justify-center rounded-lg text-blue-600 bg-white shadow">
-            <IconBook className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="font-bold text-slate-800">수강 과목 및 성적 정보</p>
-            <p className="text-sm text-slate-500">이수한 과목, 성적, 학점</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-4 p-4 rounded-xl border-2 border-blue-100 bg-blue-50">
-          <div className="w-12 h-12 flex items-center justify-center rounded-lg text-blue-600 bg-white shadow">
-            <IconCalendar className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="font-bold text-slate-800">시간표 정보</p>
-            <p className="text-sm text-slate-500">현재 학기 시간표 및 수강 일정</p>
-          </div>
-        </div>
+        ))}
       </div>
 
       <div className="flex items-center justify-center gap-2 mb-6">
@@ -194,6 +209,7 @@ const DataIntegrationStep = ({
           id="policy-check"
           type="checkbox"
           checked={policyChecked}
+          disabled={isLoading}
           onChange={(e) => setPolicyChecked(e.target.checked)}
           className="accent-blue-600 w-5 h-5 rounded border-slate-300 focus:ring-2 focus:ring-blue-400"
         />
@@ -226,33 +242,7 @@ const DataIntegrationStep = ({
         className="w-full font-bold py-3 px-4 rounded-xl shadow-lg shadow-blue-500/30 flex items-center justify-center gap-2 text-lg"
         disabled={isLoading || !policyChecked}
       >
-        {isLoading ? (
-          <>
-            <svg
-              className="animate-spin h-5 w-5 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-              ></path>
-            </svg>
-            <span>데이터 연동 중...</span>
-          </>
-        ) : (
-          "데이터 연동하기"
-        )}
+        {isLoading ? "데이터 연동 중…" : "데이터 연동하기"}
       </Button>
     </Card>
   );
@@ -845,7 +835,7 @@ export const OnboardingScreen = ({
 
       {/* Main content */}
       <main className="relative z-10 flex-1 flex flex-col justify-center p-4 sm:p-6">
-        <ProgressIndicator currentStep={step} />
+        <ProgressIndicator currentStepIndex={step - 1} />
         {renderStep()}
       </main>
 

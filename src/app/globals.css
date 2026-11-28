@@ -94,3 +94,33 @@ body {
 .animate-shake {
   animation: shake 0.5s ease-in-out;
 }
+
+.portal-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e4edfb;
+}
+
+.portal-skeleton::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(100deg, transparent 12%, #bfdbfe 40%, #ffffff 52%, transparent 76%);
+  animation: portal-skeleton-glow 1.5s ease-in-out infinite;
+}
+
+@keyframes portal-skeleton-glow {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-skeleton::after {
+    animation: none;
+    display: none;
+  }
+}
