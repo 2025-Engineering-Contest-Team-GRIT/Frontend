@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { Toast } from "../Toast";
 import { fadeIn } from "../animations";
 import { Button } from "../Button";
 import { ProgressBar } from "../ProgressBar";
 import type { StudyStyle, ConsentChoices, Track, AuthInfo } from "@/types";
-import { CareerPath, CareerPathList } from "@/types";
+import { CareerPath } from "@/types";
 import {
   Card,
   IconLock,
@@ -112,7 +113,7 @@ const DataIntegrationStep = ({
   onInfoFetch: () => Promise<InfoFetchResponse>;
 }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Extract<InfoFetchResponse, { success: false }> | null>(null);
   const [policyChecked, setPolicyChecked] = useState(false);
 
   const handleFetch = async () => {
@@ -124,26 +125,20 @@ const DataIntegrationStep = ({
         setPreferences((prev) => ({
           ...prev,
           careerPaths: result.track
-            ? result.track
-                .map((id) => {
-                  console.log(
-                    id,
-                    CareerPathList,
-                    id.replaceAll("트랙", ""),
-                    id.replaceAll("트랙", "") as keyof typeof CareerPath,
-                  );
-                  const key = id.replaceAll("트랙", "") as keyof typeof CareerPath;
-                  return CareerPath[key];
-                })
-                .filter((v) => v !== undefined)
-            : [],
+            .map(
+              (track) => CareerPath[track.replaceAll("트랙", "").trim() as keyof typeof CareerPath],
+            )
+            .filter((path) => path !== undefined),
         }));
         onNext();
       } else {
-        setError("데이터 연동에 실패했습니다. 다시 시도해주세요.");
+        setError(result);
       }
-    } catch (e) {
-      setError("데이터 연동 중 오류가 발생했습니다.");
+    } catch {
+      setError({
+        success: false,
+        message: "학사 정보를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -214,7 +209,16 @@ const DataIntegrationStep = ({
         </label>
       </div>
 
-      {error && <div className="text-red-500 text-sm text-center mb-4">{error}</div>}
+      {error && (
+        <div role="alert" className="text-red-600 text-sm text-center mb-4">
+          <p>{error.message}</p>
+          {error.requiresLogin && (
+            <Link href="/login" className="mt-2 inline-block font-medium underline">
+              로그인 화면으로 이동
+            </Link>
+          )}
+        </div>
+      )}
 
       <Button
         onClick={handleFetch}

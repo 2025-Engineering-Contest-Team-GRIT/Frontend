@@ -33,20 +33,18 @@ export default function OnboardingPage() {
 
   const handleInfoFetch = async (): Promise<InfoFetchResponse> => {
     // 종합정보시스템에서 사용자 정보 가져오기 (비밀번호 필요)
-    if (!password) {
-      return { success: false };
+    if (!authInfo || !password) {
+      return {
+        success: false,
+        message: "학사 정보를 연동하려면 다시 로그인해 주세요.",
+        requiresLogin: true,
+      };
     }
-    try {
-      const result = await fetchUserInfo(authInfo!.userId, password);
-      if (result) {
-        return { success: true, track: result.track }; // Adjust if result has a 'track' property
-      } else {
-        return { success: false };
-      }
-    } catch (error) {
-      console.error("사용자 정보 가져오기 실패:", error);
-      return { success: false };
+    const result = await fetchUserInfo(authInfo.userId, password);
+    if (result.success) {
+      setPassword("");
     }
+    return result;
   };
 
   const handleRecommendRoadmaps = async (recommandProps: RecommendProps): Promise<boolean> => {

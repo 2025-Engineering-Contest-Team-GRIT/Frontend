@@ -26,16 +26,15 @@ export async function logoutService(): Promise<void> {
   await fetch("/api/auth/logout", { method: "POST" });
 }
 
-export interface InfoFetchResponse {
-  success: boolean;
-  track?: string[];
-}
+export type InfoFetchResponse =
+  | { success: true; track: string[] }
+  | { success: false; message: string; requiresLogin?: boolean };
 
 export async function fetchUserInfo(
   studentId: string,
   password: string,
 ): Promise<InfoFetchResponse> {
-  const res = await fetch("api/users/crawling", {
+  const res = await fetch("/api/users/crawling", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -46,11 +45,22 @@ export async function fetchUserInfo(
       password,
     }),
   });
-  if (!res.ok) {
-    throw new Error("사용자 정보를 불러오는데 실패했습니다.");
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data?.status !== 200) {
+    return {
+      success: false,
+      message:
+        typeof data?.message === "string" && data.message
+          ? data.message
+          : "학사 정보를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    };
   }
-  const data = await res.json();
-  return { success: data.status == 200, track: [data.track1, data.track2] };
+  return {
+    success: true,
+    track: [data.track1, data.track2].filter(
+      (track): track is string => typeof track === "string" && track.trim().length > 0,
+    ),
+  };
 }
 
 export interface RecommendProps {
