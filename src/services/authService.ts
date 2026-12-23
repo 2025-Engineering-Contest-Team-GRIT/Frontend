@@ -77,7 +77,7 @@ export interface RecommendProps {
 }
 
 export async function fetchRecommendedRoadmaps(recommendProps: RecommendProps): Promise<boolean> {
-  const res = await fetch("api/roadmap/courses/roadmap", {
+  const res = await fetch("/api/roadmap/courses/roadmap", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -85,8 +85,7 @@ export async function fetchRecommendedRoadmaps(recommendProps: RecommendProps): 
     },
     body: JSON.stringify(recommendProps),
   });
-  console.log(res);
-  if (res.status < 200 && res.status >= 300) {
+  if (!res.ok) {
     throw new Error("추천 로드맵을 불러오는데 실패했습니다.");
   }
   const data = await res.json();

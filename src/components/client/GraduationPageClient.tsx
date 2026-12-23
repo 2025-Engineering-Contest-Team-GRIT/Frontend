@@ -1,65 +1,60 @@
 "use client";
 
 import React from "react";
-import { useRouter } from "next/navigation";
+import { GraduationAudit } from "@/components/planner/GraduationAudit";
+import Link from "next/link";
 import { GraduationView } from "@/components/views/GraduationView";
 import { useAuth } from "@/hooks/useStore";
 import { useGraduation } from "@/hooks/useData";
 import { putGraduationCertification } from "@/services/modifyService";
 
 export function GraduationPageClient() {
-  const { authInfo, isAuthenticated } = useAuth();
-  const { data: graduation, isLoading: loadingGraduation, refetch } = useGraduation(authInfo);
-  const router = useRouter();
-
-  React.useEffect(() => {
-    if (isAuthenticated === false) {
-      router.push("/login");
-    }
-  }, [isAuthenticated, router]);
-
-  const handleCertificationChange = async (
-    type: string,
-    isCompleted: boolean,
-  ): Promise<boolean> => {
-    if (!authInfo || !authInfo.userId) return false;
-    const result = await putGraduationCertification(type, String(authInfo.userId), isCompleted);
-    refetch();
-    return result;
-  };
-
-  if (!authInfo || loadingGraduation || !graduation) {
+  const { authInfo } = useAuth();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => setMounted(true), []);
+  const { data: graduation, isLoading, error, refetch } = useGraduation(authInfo);
+  if (!mounted || isLoading)
+    return <p className="p-8 text-slate-600">졸업요건을 불러오는 중입니다.</p>;
+  if (!authInfo || error?.message.includes("로그인"))
     return (
-      <div className="flex flex-col items-center justify-center h-64">
-        <svg
-          className="animate-spin h-8 w-8 text-blue-500 mb-4"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-          ></path>
-        </svg>
-        <span className="text-lg text-gray-700 font-medium">졸업정보를 불러오는 중...</span>
-      </div>
+      <Link href="/login" className="block p-8 text-blue-700">
+        로그인하고 졸업요건 보기 →
+      </Link>
     );
-  } else {
+  if (error || !graduation?.audit)
     return (
-      <GraduationView
-        graduationInfo={graduation}
-        onCertificationChange={handleCertificationChange}
+      <p role="alert" className="p-8 text-slate-700">
+        졸업요건을 불러오지 못했습니다.{" "}
+        <button onClick={() => refetch()} className="underline">
+          다시 시도
+        </button>
+      </p>
+    );
+  return (
+    <div className="max-w-5xl mx-auto text-slate-900 p-4 md:p-7">
+      <GraduationAudit
+        key={authInfo.userId + "-" + graduation.version}
+        version={graduation.version}
+        audit={graduation.audit}
+        token={authInfo.token}
+        reload={refetch}
       />
-    );
-  }
+      <details className="bg-white border border-slate-200 mt-5 rounded-xl p-4">
+        <summary className="cursor-pointer font-semibold">
+          기존 학점 시뮬레이션과 개인 인증 메모
+        </summary>
+        <p className="text-sm text-slate-600 my-3">
+          시뮬레이션과 메모는 위의 졸업요건 판정에 포함되지 않습니다.
+        </p>
+        <GraduationView
+          graduationInfo={graduation}
+          onCertificationChange={async (type, isCompleted) => {
+            const result = await putGraduationCertification(type, authInfo.token, isCompleted);
+            await refetch();
+            return result;
+          }}
+        />
+      </details>
+    </div>
+  );
 }

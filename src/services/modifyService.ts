@@ -2,19 +2,17 @@ import { AuthInfo } from "@/types";
 
 export async function putGraduationCertification(
   type: string,
-  studentId: string,
+  token: string,
   isCompleted: boolean,
 ): Promise<boolean> {
-  const res = await fetch(
-    `api/v1/graduation/certifications/${type}?studentId=${studentId}&isCompleted=${isCompleted}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-        accept: "*/*",
-      },
+  const res = await fetch(`/api/v1/graduation/certifications/${type}?isCompleted=${isCompleted}`, {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      accept: "*/*",
     },
-  );
+  });
   return res.status === 200;
 }
 

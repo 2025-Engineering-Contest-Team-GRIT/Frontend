@@ -103,6 +103,7 @@ const ProgressIndicator = ({ currentStepIndex }: { currentStepIndex: number }) =
 const academicDataItems = [
   { icon: IconUser, title: "기본 프로필 정보", description: "이름, 학번, 학과, 학년" },
   { icon: IconBook, title: "수강 과목 및 성적 정보", description: "이수한 과목, 성적, 학점" },
+  { icon: IconBook, title: "졸업요건", description: "전공별 합격 여부, 가사정 기준일과 비교과 포인트" },
   { icon: IconCalendar, title: "시간표 정보", description: "현재 학기 시간표 및 수강 일정" },
 ];
 
@@ -116,7 +117,7 @@ const DataIntegrationStep = ({
 }: {
   consentChoices: ConsentChoices;
   setConsentChoices: (choices: ConsentChoices) => void;
-  onNext: () => void;
+  onNext: (legacy: boolean) => void;
   setPreferences: (fn: (prev: UserPreferences) => UserPreferences) => void;
   onOpenPolicy: () => void;
   onInfoFetch: () => Promise<InfoFetchResponse>;
@@ -124,6 +125,7 @@ const DataIntegrationStep = ({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Extract<InfoFetchResponse, { success: false }> | null>(null);
   const [policyChecked, setPolicyChecked] = useState(false);
+  const [legacy, setLegacy] = useState(false);
 
   const handleFetch = async () => {
     if (isLoading || !policyChecked) return;
@@ -141,7 +143,7 @@ const DataIntegrationStep = ({
             )
             .filter((path) => path !== undefined),
         }));
-        onNext();
+        onNext(legacy);
       } else {
         setError(result);
       }
@@ -236,6 +238,15 @@ const DataIntegrationStep = ({
         </div>
       )}
 
+      <label className="flex items-center justify-center gap-2 text-xs text-slate-600 mb-4">
+        <input
+          type="checkbox"
+          checked={legacy}
+          disabled={isLoading}
+          onChange={(e) => setLegacy(e.target.checked)}
+        />
+        기존 컴퓨터공학부 AI 추천 사용 (선택)
+      </label>
       <Button
         onClick={handleFetch}
         variant="primary"
@@ -786,7 +797,7 @@ export const OnboardingScreen = ({
           <DataIntegrationStep
             consentChoices={consentChoices}
             setConsentChoices={setConsentChoices}
-            onNext={() => setStep(2)}
+            onNext={(legacy) => (legacy ? setStep(2) : onComplete())}
             setPreferences={setPreferences}
             onOpenPolicy={() => setIsPolicyModalOpen(true)}
             onInfoFetch={onInfoFetch}
@@ -835,7 +846,7 @@ export const OnboardingScreen = ({
 
       {/* Main content */}
       <main className="relative z-10 flex-1 flex flex-col justify-center p-4 sm:p-6">
-        <ProgressIndicator currentStepIndex={step - 1} />
+        {step > 1 && <ProgressIndicator currentStepIndex={step - 1} />}
         {renderStep()}
       </main>
 

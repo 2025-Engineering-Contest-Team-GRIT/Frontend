@@ -176,7 +176,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onViewPublicP
                 로그인
               </button>
               <div className="mt-4 text-center text-gray-400 font-sm">
-                비밀번호는 어떠한 형식으로도 기록되거나 저장되지 않습니다.{" "}
+                학사 정보를 연동한 계정은 로그인 시 전공별 졸업요건과 가사정 포인트를 갱신합니다.
+                비밀번호는 서버에 저장하지 않습니다.{" "}
                 <span
                   className="text-blue-400"
                   onClick={() => setIsPolicyModalOpen(true)}

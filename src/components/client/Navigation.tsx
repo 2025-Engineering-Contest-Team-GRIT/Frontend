@@ -82,8 +82,8 @@ export const CSRNavigation = () => {
     <>
       <nav className="space-y-2 flex justify-between flex-col h-full">
         <div>
-          <div className="text-sm font-medium text-slate-500 mb-4">메뉴</div>
-          <div className="space-y-1">
+          <div className="hidden md:block text-sm font-medium text-slate-500 mb-4">메뉴</div>
+          <div className="flex md:block overflow-x-auto md:overflow-visible md:space-y-1 whitespace-nowrap">
             {navigationItems.map((item) => {
               const isActive = pathname === item.href;
 
@@ -109,7 +109,7 @@ export const CSRNavigation = () => {
         </div>
 
         {/* 온보딩 재시작 버튼 */}
-        <div className="mt-8 pt-6 border-t border-slate-200">
+        <div className="hidden md:block mt-8 pt-6 border-t border-slate-200">
           <div className="text-sm font-medium text-slate-500 mb-3">설정</div>
           <button
             onClick={() => setIsOnboardingModalOpen(true)}

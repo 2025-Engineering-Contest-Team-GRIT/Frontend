@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "한성 길라잡이",
-  description: "한성대학교 컴퓨터공학부 학습 가이드 시스템",
+  description: "한성대학교 전공과 비교과 활동을 함께 설계하는 진로 로드맵",
 };
 
 export default function RootLayout({
