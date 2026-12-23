@@ -71,9 +71,12 @@ export const useCourses = (status: AuthInfo | null) => {
 // Graduation data hooks
 export const useGraduation = (status: AuthInfo | null) => {
   return useQuery({
-    queryKey: ["graduation", status],
+    queryKey: ["graduation", status?.userId],
+    enabled: !!status?.token,
+    retry: false,
     queryFn: async () => {
-      const res = await fetch(`/api/v1/graduation/dashboard?studentId=${status?.userId}`, {
+      const res = await fetch("/api/v1/graduation/dashboard", {
+        cache: "no-store",
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -81,12 +84,15 @@ export const useGraduation = (status: AuthInfo | null) => {
           Authorization: status ? `Bearer ${status.token}` : "",
         },
       });
-      if (!res.ok) throw new Error("졸업요건 정보를 불러올 수 없습니다");
+      if (!res.ok)
+        throw new Error(
+          res.status === 401 ? "로그인이 만료되었습니다." : "졸업요건 정보를 불러올 수 없습니다",
+        );
       const result = await res.json();
-      console.log(result.result);
       return result.result;
     },
-    staleTime: 10 * 60 * 1000, // 10 minutes
+    staleTime: 0,
+    gcTime: 0,
   });
 };
 
@@ -114,6 +120,7 @@ export const useRoadmap = (status: AuthInfo | null) => {
 export const usePlans = (status: AuthInfo | null) => {
   return useQuery({
     queryKey: ["plans", status],
+    enabled: !!status?.token,
     queryFn: async () => {
       const res = await fetch(`/api/users/plans?studentId=${status?.userId}`, {
         method: "GET",

@@ -11,7 +11,6 @@ import {
   IconBook,
   IconTrophy,
   IconMortarBoard,
-  IconRocket,
   IconArrowLeft,
   IconChevronRight,
 } from "../common";
@@ -215,80 +214,15 @@ export const GraduationView: React.FC<GraduationViewProps> = ({
     return updated;
   }, [graduationInfo, roadmapCourses, changedTracks, userTracks, storeGraduationInfo]);
 
-  // 충족 여부 계산 (업데이트된 정보 사용)
-  const allTracksMet = updatedGraduationInfo.track_progress_list.every(
-    (track: TrackProgress) =>
-      track.major_basic.completed_credits >= track.major_basic.required_credits &&
-      track.major_required.completed_credits >= track.major_required.required_credits &&
-      track.major_subtotal.completed_credits >= track.major_subtotal.required_credits,
-  );
-  const totalCreditsMet =
-    updatedGraduationInfo.total_completed_credits >= updatedGraduationInfo.total_required_credits;
-  const certificationMet = updatedGraduationInfo.certifications.some((c) => c.completed);
-  const allMet = allTracksMet && totalCreditsMet && certificationMet;
-
-  // 남은 요건 (업데이트된 정보 사용)
-  const remainingRequirements: string[] = [];
-  if (!totalCreditsMet) remainingRequirements.push("총 이수 학점 충족");
-  updatedGraduationInfo.track_progress_list.forEach((track) => {
-    if (track.major_basic.completed_credits < track.major_basic.required_credits)
-      remainingRequirements.push(`${track.track_name} 전공기초 학점`);
-    if (track.major_required.completed_credits < track.major_required.required_credits)
-      remainingRequirements.push(`${track.track_name} 전공필수 학점`);
-    if (track.major_subtotal.completed_credits < track.major_subtotal.required_credits)
-      remainingRequirements.push(`${track.track_name} 전공소계 학점`);
-  });
-  if (!certificationMet) remainingRequirements.push("졸업 인증 요건 충족");
-
-  // 요약 카드
-  const SummaryCard = () => {
-    if (allMet) {
-      return (
-        <Card className="p-4 bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-200">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 flex items-center justify-center text-emerald-600 bg-white rounded-full shadow">
-              <IconTrophy className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-emerald-800">
-                축하합니다! 졸업 요건을 모두 충족했습니다!
-              </h3>
-              <p className="text-emerald-700 mt-0.5 text-xs">미래를 향한 다음 걸음을 응원합니다.</p>
-            </div>
-          </div>
-        </Card>
-      );
-    }
-    return (
-      <Card className="p-4 bg-gradient-to-r from-sky-50 to-blue-50 border-sky-200">
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 flex items-center justify-center text-sky-600 bg-white rounded-full shadow">
-            <IconRocket className="w-6 h-6" />
-          </div>
-          <div>
-            <h3 className="text-base font-bold text-sky-800">
-              졸업까지 {remainingRequirements.length}개의 요건이 남았어요!
-            </h3>
-            <p className="text-sky-700 mt-0.5 text-xs">
-              남은 요건: {remainingRequirements.slice(0, 2).join(", ")}
-              {remainingRequirements.length > 2 ? " 등" : ""}
-            </p>
-          </div>
-        </div>
-      </Card>
-    );
-  };
-
   return (
     <div className="p-4 h-full overflow-y-auto">
       <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 mb-4">
         <div className="w-6 h-6 flex items-center justify-center bg-violet-100 text-violet-600 rounded-lg">
           <IconMortarBoard />
         </div>
-        <span>졸업 요건</span>
+        <span>학점 시뮬레이션</span>
       </h2>
 
-      <SummaryCard />
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
@@ -300,12 +234,15 @@ export const GraduationView: React.FC<GraduationViewProps> = ({
               <span className="text-2xl font-bold text-sky-600">
                 {updatedGraduationInfo.total_completed_credits}
               </span>
-              <span className="text-base text-slate-500 font-medium"> / 130 학점</span>
+              <span className="text-base text-slate-500 font-medium">
+                {" "}
+                / {updatedGraduationInfo.total_required_credits} 학점
+              </span>
             </div>
             <div className="mt-2">
               <ProgressBar
                 value={updatedGraduationInfo.total_completed_credits}
-                max={130}
+                max={updatedGraduationInfo.total_required_credits}
                 className="h-2 bg-sky-200"
               />
             </div>
@@ -379,7 +316,7 @@ export const GraduationView: React.FC<GraduationViewProps> = ({
             </Card>
           ) : (
             <Card className="p-4">
-              <h3 className="font-bold text-slate-700 text-base mb-2">졸업 인증 요건 (택 1)</h3>
+              <h3 className="font-bold text-slate-700 text-base mb-2">개인 인증 메모</h3>
               <div className="space-y-2">
                 {updatedGraduationInfo.certifications.map((cert: Certification) => (
                   <Button

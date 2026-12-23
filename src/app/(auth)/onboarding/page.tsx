@@ -14,21 +14,21 @@ export default function OnboardingPage() {
   const { authInfo, isAuthenticated } = useAuth();
   const router = useRouter();
   const [password, setPassword] = React.useState("");
+  const [mounted, setMounted] = React.useState(false);
 
   React.useEffect(() => {
-    if (isAuthenticated === false) {
-      router.push("/login");
+    if (mounted && !isAuthenticated) {
+      router.replace("/login");
     }
-  }, [isAuthenticated, router]);
+  }, [mounted, isAuthenticated, router]);
 
   React.useEffect(() => {
-    const tempPw =
-      typeof window !== "undefined" ? sessionStorage.getItem("onboarding_temp_pw") : null;
+    setMounted(true);
+    const tempPw = sessionStorage.getItem("onboarding_temp_pw");
     if (tempPw) {
       sessionStorage.removeItem("onboarding_temp_pw");
-      // tempPw를 필요한 곳에 사용
+      setPassword(tempPw);
     }
-    if (tempPw) setPassword(tempPw);
   }, []);
 
   const handleInfoFetch = async (): Promise<InfoFetchResponse> => {
@@ -62,10 +62,10 @@ export default function OnboardingPage() {
   };
 
   const handleOnComplete = () => {
-    router.push("/dashboard");
+    router.push("/roadmap");
   };
 
-  if (!authInfo) return null;
+  if (!mounted || !authInfo) return null;
   return (
     <OnboardingScreen
       authInfo={authInfo}

@@ -35,7 +35,7 @@ export const PrivacyPolicyModal = ({ onClose }: { onClose: () => void }) => (
           <li>조회된 데이터를 기반으로 한 맞춤형 수강 로드맵 추천</li>
           <li>학업 이수 현황 분석 및 시각화</li>
           <li>AI 기반 과목 추천 사유 제공</li>
-          <li>졸업 시뮬레이션 기능 제공</li>
+          <li>졸업요건 점검과 졸업 시뮬레이션 제공</li>
         </ul>
 
         <h4 className="font-bold text-slate-700 mb-2">제2조 (수집하는 개인정보의 항목)</h4>
@@ -46,6 +46,8 @@ export const PrivacyPolicyModal = ({ onClose }: { onClose: () => void }) => (
           <li>
             학번, 이름, 학과, 트랙 정보, 전체 수강 내역(과목명, 학점, 성적), 학기별 시간표 정보
           </li>
+          <li>전공별 졸업요건 판정 상태, 졸업 가사정 기준일과 비교과 인정 포인트, 조회 시각</li>
+          <li>직접 저장한 입학 기준과 졸업요건 점검 항목</li>
         </ul>
 
         <h4 className="font-bold text-slate-700 mb-2">제3조 (개인정보의 처리 및 보유 기간)</h4>
@@ -60,10 +62,8 @@ export const PrivacyPolicyModal = ({ onClose }: { onClose: () => void }) => (
 
         <h4 className="font-bold text-slate-700 mb-2">제4조 (민감 정보 미수집 및 미저장 원칙)</h4>
         <p className="mb-4">
-          &apos;한성 길라잡이&apos;는 서비스 제공에 필요한 데이터 조회 목적 외에, 종합정보시스템
-          로그인에 사용되는{" "}
-          <strong>비밀번호를 포함한 어떠한 민감 정보도 수집, 처리, 저장하지 않습니다.</strong>
-          인증 과정은 일회성으로 사용자의 기기 내에서만 이루어집니다.
+          서버는 로그인 및 학사 연동 시 입력한 비밀번호로 한성대학교 종합정보시스템에 접속합니다.
+          비밀번호와 학교 세션은 서비스 DB에 저장하지 않습니다. 졸업요건 증빙 파일은 수집하지 않습니다.
         </p>
 
         <h4 className="font-bold text-slate-700 mb-2">
