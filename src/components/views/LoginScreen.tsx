@@ -175,8 +175,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin, onViewPublicP
               >
                 로그인
               </button>
-              <div className="mt-4 text-center text-gray-400 font-sm">
-                학사 정보를 연동한 계정은 로그인 시 전공별 졸업요건과 가사정 포인트를 갱신합니다.
+              <div className="mt-4 text-center text-slate-600 text-sm leading-6">
+                연동 계정은 로그인 시 입력한 정보로 종정시와 HS포털에서 졸업요건과 비교과 포인트를 확인합니다.
                 비밀번호는 서버에 저장하지 않습니다.{" "}
                 <span
                   className="text-blue-400"

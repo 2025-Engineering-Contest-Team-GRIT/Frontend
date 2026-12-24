@@ -103,7 +103,7 @@ const ProgressIndicator = ({ currentStepIndex }: { currentStepIndex: number }) =
 const academicDataItems = [
   { icon: IconUser, title: "기본 프로필 정보", description: "이름, 학번, 학과, 학년" },
   { icon: IconBook, title: "수강 과목 및 성적 정보", description: "이수한 과목, 성적, 학점" },
-  { icon: IconBook, title: "졸업요건", description: "전공별 합격 여부, 가사정 기준일과 비교과 포인트" },
+  { icon: IconBook, title: "졸업요건", description: "전공별 합격 여부, 가사정 기준일, HS포털 졸업 인정 포인트" },
   { icon: IconCalendar, title: "시간표 정보", description: "현재 학기 시간표 및 수강 일정" },
 ];
 
@@ -170,7 +170,7 @@ const DataIntegrationStep = ({
           <span className="font-semibold text-blue-600">'한성 길라잡이'</span>는 아래 정보를
           바탕으로 맞춤형 서비스를 제공합니다.
           <br />
-          아래 정보를 안전하게 연동합니다.
+          입력한 학번과 비밀번호로 종정시와 HS포털에 접속해 아래 정보를 갱신합니다.
         </p>
       </div>
 

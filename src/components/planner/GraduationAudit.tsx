@@ -29,6 +29,9 @@ type Check = {
 type Decision = "PASS" | "ASSESSED" | "PENDING";
 type Linked = {
   updated: number;
+  source?: "HS" | "ASSESSMENT" | null;
+  hs?: "OK" | "DUPLICATED" | "UNAVAILABLE" | null;
+  previous?: { points: number; updated: number } | null;
   date?: string | null;
   points?: number | null;
   primary?: Decision | null;
@@ -78,6 +81,13 @@ const sources = [
 
 const accepted = (result?: Decision | null) => result === "PASS" || result === "ASSESSED";
 
+const schoolTime = (time: number) =>
+  new Date(time).toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
 function PortalStatus({
   portal,
   multi,
@@ -87,11 +97,7 @@ function PortalStatus({
   multi: boolean;
   points: boolean;
 }) {
-  const checked = new Date(portal.updated).toLocaleString("ko-KR", {
-    timeZone: "Asia/Seoul",
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const current = portal.source === "HS";
   const certification = (value?: Decision | null) =>
     value === "PASS"
       ? "합격"
@@ -107,14 +113,16 @@ function PortalStatus({
   return (
     <section className="rounded-xl bg-slate-50 p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h4 className="font-bold text-sm">종정시 연동 내역</h4>
-        <span className="text-xs text-slate-600">{checked} 조회</span>
+        <h4 className="font-bold text-sm">학교 연동 내역</h4>
+        <span className="text-xs text-slate-600">{schoolTime(portal.updated)} 조회</span>
       </div>
       <dl className="flex flex-wrap gap-x-8 gap-y-3 text-sm">
         {points && (
           <div>
-            <dt className="text-xs text-slate-600">비교과 포인트</dt>
-            <dd className="font-bold mt-1">
+            <dt className="text-xs text-slate-600">
+              {current ? "HS포털 졸업 인정" : "비교과 포인트"}
+            </dt>
+            <dd className="font-bold mt-1 tabular-nums text-blue-700">
               {portal.points == null ? "조회값 없음" : portal.points + "P"}
             </dd>
           </div>
@@ -131,18 +139,40 @@ function PortalStatus({
         )}
       </dl>
       <div className="text-xs leading-5 text-slate-600">
-        {points && portal.points != null && (
+        {points && current && (
+          <p>HS포털에서 졸업에 인정한 누적 포인트입니다. 로그인할 때 갱신됩니다.</p>
+        )}
+        {points && !current && portal.hs === "DUPLICATED" && (
+          <p role="status" className="text-amber-800">
+            HS포털이 다른 기기에서 사용 중이라 기존 접속을 유지했습니다.
+          </p>
+        )}
+        {points && !current && portal.hs === "UNAVAILABLE" && (
+          <p role="status" className="text-amber-800">
+            HS포털 포인트를 갱신하지 못했습니다.
+          </p>
+        )}
+        {points && !current && portal.previous && (
+          <p>
+            이전 HS포털 조회값 {portal.previous.points}P ({schoolTime(portal.previous.updated)})는
+            이번 판정에서 제외했습니다.
+          </p>
+        )}
+        {points && !current && portal.points != null && (
           <p>
             포인트는 {portal.date ? portal.date + " " : ""}졸업 가사정 기준입니다. 이후 적립분은
             반영되지 않을 수 있습니다.
           </p>
         )}
         {points && portal.points == null && (
-          <p>가사정 포인트가 조회되지 않았습니다. HS포털에서 인정 점수를 확인해 주세요.</p>
+          <p>
+            학교에서 인정 점수를 확인하지 못했습니다. 직접 입력한 점수가 있으면 그 값으로
+            판정합니다.
+          </p>
         )}
         {manual && (
           <p>
-            확인되지 않은 항목은 아래에서 직접 입력할 수 있습니다. 심사 전에도 합격 미확인으로
+            확인되지 않은 항목은 아래에서 직접 입력할 수 있습니다. 졸업 심사 전에도 합격 미확인으로
             표시됩니다.
           </p>
         )}
@@ -244,7 +274,7 @@ export function GraduationAudit({ audit, version, token, reload }: Props) {
             <h3 className="font-bold">나의 입학 기준</h3>
             <p className="text-xs text-slate-500">
               {audit.confirmed
-                ? "종정시 인정 내역을 기준으로 입력해 주세요."
+                ? "학교에서 인정한 내역을 기준으로 입력해 주세요."
                 : "첫 선택값은 예시입니다. 본교 입학년도와 이수 방식을 확인해 주세요."}
             </p>
           </div>
